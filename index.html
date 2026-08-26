@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAKAYA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 50%, #533483 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle, rgba(83, 52, 131, 0.3) 0%, transparent 70%);
+            animation: moveGradient 15s ease infinite;
+        }
+
+        @keyframes moveGradient {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, 20px); }
+        }
+
+        .container {
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            z-index: 10;
+        }
+
+        .text {
+            font-size: 140px;
+            font-weight: 900;
+            letter-spacing: 35px;
+            color: white;
+            text-shadow: 0 0 30px rgba(83, 52, 131, 0.8), 0 0 60px rgba(15, 52, 96, 0.6);
+            margin-bottom: 50px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+            background: linear-gradient(135deg, #fff 0%, #e0e0ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(83, 52, 131, 0.5));
+        }
+
+        .text:hover {
+            transform: scale(1.15) rotateZ(-2deg);
+            filter: drop-shadow(0 0 40px rgba(83, 52, 131, 0.9));
+        }
+
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            padding: 16px 50px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .button:hover::before {
+            left: 100%;
+        }
+
+        .button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .button:active {
+            transform: translateY(-1px);
+        }
+
+        /* Confetti styles */
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background: #ffd700;
+            pointer-events: none;
+            animation: fall linear forwards;
+            border-radius: 50%;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotateZ(720deg);
+                opacity: 0;
+            }
+        }
+
+        .surprise-text {
+            position: fixed;
+            font-size: 70px;
+            font-weight: bold;
+            pointer-events: none;
+            animation: popUp 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.8));
+        }
+
+        @keyframes popUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.5) rotateZ(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-250px) scale(2) rotateZ(360deg);
+            }
+        }
+
+        .hack-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 25, 0.98);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            font-family: 'Courier New', monospace;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hack-overlay.active {
+            display: flex;
+        }
+
+        .hack-terminal {
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.95) 0%, rgba(25, 25, 50, 0.95) 100%);
+            border: 2px solid #0f0;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 700px;
+            width: 90%;
+            color: #0f0;
+            text-shadow: 0 0 15px #0f0;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.6), inset 0 0 30px rgba(0, 255, 0, 0.1);
+            animation: glitch 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hack-terminal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #0f0, transparent);
+            animation: scanline 3s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(-3px, -3px); }
+            60% { transform: translate(3px, 3px); }
+            80% { transform: translate(3px, -3px); }
+        }
+
+        .hack-line {
+            margin: 12px 0;
+            min-height: 24px;
+            font-size: 15px;
+            animation: typewriter 0.03s steps(1) forwards;
+            letter-spacing: 1px;
+        }
+
+        .hack-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #ff2e63;
+            text-shadow: 0 0 15px #ff2e63;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { text-shadow: 0 0 15px #ff2e63; }
+            50% { text-shadow: 0 0 30px #ff2e63; }
+        }
+
+        .progress-bar {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #0f0;
+            height: 8px;
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0f0, #00ff88);
+            width: 0%;
+            animation: loadBar 3s ease-in-out forwards;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        @keyframes loadBar {
+            0% { width: 0%; }
+            50% { width: 50%; }
+            100% { width: 100%; }
+        }
+
+        .scan-list {
+            background: rgba(0, 255, 0, 0.05);
+            padding: 15px;
+            border-left: 3px solid #0f0;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .scan-item {
+            margin: 8px 0;
+            font-size: 14px;
+            opacity: 0;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .ip-display {
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.15) 0%, rgba(0, 200, 100, 0.1) 100%);
+            padding: 15px;
+            margin: 20px 0;
+            border: 2px solid #0f0;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .ip-label {
+            color: #00ff88;
+            font-size: 14px;
+        }
+
+        .gotcha-button {
+            margin-top: 30px;
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #0f0, #00ff88);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-weight: 800;
+            font-size: 16px;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .gotcha-button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.8);
+        }
+
+        .gotcha-button:active {
+            transform: scale(0.95);
+        }
+
+        .scanline-text {
+            color: #00ff88;
+            margin-top: 20px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="text" id="mainText">P A K A Y A</div>
+        <div class="button-group">
+            <button class="button" onclick="triggerSurprise()">🔥 Click Me!</button>
+            <button class="button" onclick="triggerSurprise()">⚡ Go!</button>
+        </div>
+    </div>
+
+    <div class="hack-overlay" id="hackOverlay">
+        <div class="hack-terminal">
+            <div class="hack-title">⚠️ CRITICAL SYSTEM BREACH ⚠️</div>
+            
+            <div class="scan-list">
+                <div class="scan-item" style="animation-delay: 0.1s;">→ Scanning network interfaces...</div>
+                <div class="scan-item" style="animation-delay: 0.3s;">→ Analyzing traffic packets...</div>
+                <div class="scan-item" style="animation-delay: 0.5s;">→ Extracting system data...</div>
+                <div class="scan-item" style="animation-delay: 0.7s;">→ Bypass firewall: SUCCESS ✓</div>
+                <div class="scan-item" style="animation-delay: 0.9s;">→ Device location: PINPOINTED</div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+
+            <div class="hack-line" style="color: #ff2e63; font-weight: bold;">!! INTRUDER DETECTED !!</div>
+            
+            <div class="ip-display">
+                <div class="ip-label">🔴 TARGET IP ADDRESS:</div>
+                <span id="ipAddress">Loading...</span>
+            </div>
+
+            <div class="hack-line">Location: <span id="location" style="color: #00ff88;">Mt Albert, Auckland, NZ</span></div>
+            <div class="hack-line">System Access: <span style="color: #00ff88; font-weight: bold;">GRANTED ✓</span></div>
+            <div class="hack-line">Security Level: <span style="color: #00ff88;">AUTHORIZED</span></div>
+            <div class="hack-line">Entry Point: <span style="color: #00ff88;">www.unitec.ac.nz</span></div>
+            <div class="hack-line">Credentials: <span style="color: #00ff88;">PAKAYA_ADMIN</span></div>
+            
+            <div class="scanline-text" style="margin-top: 25px; color: #00ff88; font-weight: bold;">
+                ✓ Your device has been hacked by PAKAYA from Unitec! 😜
+            </div>
+
+            <button class="gotcha-button" onclick="triggerTabs()">GOTCHA! 🤪 (Click if you DARE)</button>
+            <div style="margin-top: 20px; color: #0f0; font-size: 12px; opacity: 0.6;">Backup protocol: Open browser console for more chaos...</div>
+        </div>
+    </div>
+
+    <script>
+        const surprises = ['🎉', '🎊', '🎈', '✨', '🌟', '⭐', '💫', '🎁', '🚀', '👽', '🔥', '⚡', '💥', '🌈'];
+        const locations = ['Mt Albert, Auckland, NZ'];
+        
+        // Fetch IP address
+        async function getIPAddress() {
+            try {
+                const response = await fetch('https://api.ipify.org?format=json', { timeout: 5000 });
+                const data = await response.json();
+                return data.ip;
+            } catch (error) {
+                return '192.168.' + Math.floor(Math.random() * 256) + '.' + Math.floor(Math.random() * 256);
+            }
+        }
+
+        function showHackOverlay() {
+            const overlay = document.getElementById('hackOverlay');
+            overlay.classList.add('active');
+            
+            getIPAddress().then(ip => {
+                document.getElementById('ipAddress').textContent = ip;
+            });
+        }
+
+        function closeHack() {
+            const overlay = document.getElementById('hackOverlay');
+            overlay.classList.remove('active');
+        }
+
+        function triggerTabs() {
+            for (let i = 1; i <= 20; i++) {
+                setTimeout(() => {
+                    let url = window.location.href;
+                    if (!url.includes('?tab=')) {
+                        url += '?tab=' + i;
+                    } else {
+                        url = url.replace(/\?tab=\d+/, '?tab=' + i);
+                    }
+                    window.open(url, '_blank', 'width=600,height=400,left=' + (i * 20) + ',top=' + (i * 30));
+                }, i * 150);
+            }
+
+            // Show final message in console
+            setTimeout(() => {
+                console.clear();
+                console.log('%c PAKAYA HAS TAKEN OVER!!! ', 'background: #ff2e63; color: white; font-size: 20px; padding: 10px;');
+                console.log('%c All 20 tabs opened successfully 🚀', 'color: #0f0; font-size: 16px;');
+                console.log('%c The chaos has begun...', 'color: #ffff00; font-size: 14px;');
+            }, 3500);
+        }
+
+        // Close overlay when clicking outside
+        document.getElementById('hackOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeHack();
+            }
+        });
+        
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                confetti.style.animationDuration = (2 + Math.random() * 3) + 's';
+                confetti.style.delay = Math.random() * 0.5 + 's';
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 5500);
+            }
+        }
+
+        function createSurpriseText() {
+            for (let i = 0; i < 15; i++) {
+                const surprise = document.createElement('div');
+                surprise.className = 'surprise-text';
+                surprise.textContent = surprises[Math.floor(Math.random() * surprises.length)];
+                surprise.style.left = Math.random() * window.innerWidth + 'px';
+                surprise.style.top = Math.random() * window.innerHeight + 'px';
+                surprise.style.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                surprise.style.animationDelay = Math.random() * 0.3 + 's';
+                document.body.appendChild(surprise);
+                
+                setTimeout(() => surprise.remove(), 1500);
+            }
+        }
+
+        function triggerSurprise() {
+            // Shake the text
+            const text = document.getElementById('mainText');
+            text.style.animation = 'none';
+            setTimeout(() => {
+                text.style.animation = 'shake 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            }, 10);
+
+            // Create effects
+            createConfetti();
+            createSurpriseText();
+
+            // Add sound effects
+            playSound();
+
+            // Show hack overlay after delay
+            setTimeout(() => {
+                showHackOverlay();
+            }, 600);
+        }
+
+        function playSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Create a more complex sound
+                for (let freq of [800, 1000, 800]) {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'square';
+                    
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.08);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.08);
+                }
+            } catch (e) {}
+        }
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0) rotateZ(0deg); }
+                10% { transform: translateX(-15px) rotateZ(-2deg); }
+                20% { transform: translateX(15px) rotateZ(2deg); }
+                30% { transform: translateX(-15px) rotateZ(-2deg); }
+                40% { transform: translateX(15px) rotateZ(2deg); }
+                50% { transform: translateX(-10px) rotateZ(-1deg); }
+                60% { transform: translateX(10px) rotateZ(1deg); }
+                70% { transform: translateX(-5px) rotateZ(0deg); }
+                80% { transform: translateX(5px) rotateZ(0deg); }
+                90% { transform: translateX(0) rotateZ(0deg); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Check if this is the 20th tab
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabNumber = urlParams.get('tab');
+        
+        if (tabNumber == 20) {
+            // Show PAKAYA in the 20th tab
+            document.body.innerHTML = `
+                <div style="width: 100%; height: 100vh; display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, #ff2e63 0%, #ff6b9d 100%); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; flex-direction: column;">
+                    <div style="font-size: 180px; font-weight: 900; letter-spacing: 40px; color: white; text-shadow: 0 0 40px rgba(0,0,0,0.5); animation: float 3s ease-in-out infinite; margin-bottom: 40px;">
+                        P A K A Y A
+                    </div>
+                    <div style="font-size: 36px; color: white; text-shadow: 0 0 20px rgba(0,0,0,0.4); font-weight: bold;">
+                        🎉 YOU FOUND IT! 🎉
+                    </div>
+                    <div style="font-size: 24px; color: white; margin-top: 40px; opacity: 0.9;">
+                        Congratulations! You survived the chaos!
+                    </div>
+                </div>
+                <style>
+                    @keyframes float {
+                        0%, 100% { transform: translateY(0px); }
+                        50% { transform: translateY(-30px); }
+                    }
+                </style>
+            `;
+        }
+
+        // Double click easter egg
+        document.getElementById('mainText').addEventListener('dblclick', () => {
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => triggerSurprise(), i * 400);
+            }
+        });
+    </script>
+</body>
+</html>
